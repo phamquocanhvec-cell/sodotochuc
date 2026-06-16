@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sơ đồ tổ chức</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(170deg, #f0fafb 0%, #ddf0f5 50%, #cbe8f0 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 3rem;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    padding: 2rem 1rem 0.5rem;
+    width: 100%;
+    max-width: 780px;
+  }
+  .header h1 { font-size: 1.5rem; font-weight: 700; color: #1e3a40; letter-spacing: -.02em; }
+  .header p  { font-size: .85rem; color: #6a9aaa; margin-top: .35rem; }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: .5rem;
+    justify-content: center;
+    padding: .75rem 1rem 1rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 10px; color: #4a7a88; }
+  .legend-dot  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── SVG chart ── */
+  .chart-wrap { width: 100%; max-width: 780px; padding: 0 .5rem; overflow-x: auto; }
+  svg.chart   { display: block; width: 100%; min-width: 480px; overflow: visible; }
+
+  .conn { fill: none; stroke: #a8d4dc; stroke-width: 1.8; }
+
+  .node-group { cursor: pointer; }
+  .node-outer { transition: r .15s; }
+  .node-inner { transition: r .15s, stroke-width .15s; }
+  .node-group:hover .node-inner { r: 30px; stroke-width: 5; }
+
+  /* ── Panel ── */
+  .panel-wrap {
+    width: 100%; max-width: 780px; padding: 0 1rem;
+    margin-top: .75rem;
+  }
+  .panel {
+    border-radius: 14px;
+    border: 1px solid #d4eaf0;
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(30,90,100,.08);
+    animation: slideUp .28s cubic-bezier(.4,0,.2,1);
+  }
+  @keyframes slideUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .8rem 1.1rem;
+  }
+  .panel-head-title { font-size: 13px; font-weight: 700; color: #fff; }
+  .panel-head-sub   { font-size: 10px; color: rgba(255,255,255,.78); margin-top: 2px; }
+  .close-btn {
+    background: rgba(255,255,255,.22); border: none; border-radius: 6px;
+    padding: 3px 10px; cursor: pointer; color: #fff; font-size: 14px;
+    transition: background .15s;
+  }
+  .close-btn:hover { background: rgba(255,255,255,.35); }
+
+  .panel-body { padding: 1rem 1.1rem 1.2rem; }
+
+  /* ── Tier badge ── */
+  .tier-badge {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    padding: 2px 10px; border-radius: 20px; margin-bottom: .55rem;
+    letter-spacing: .03em;
+  }
+  .dept-desc { font-size: 12px; color: #5a7f88; margin-bottom: .9rem; line-height: 1.6; }
+
+  /* ── Group label ── */
+  .group-label {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .07em; color: #8aabb2; margin-bottom: .5rem; margin-top: .75rem;
+  }
+
+  /* ── Member grid ── */
+  .members-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .45rem; }
+  .mcard {
+    display: flex; align-items: center; gap: 9px;
+    padding: .5rem .65rem; border: 1px solid #e0eef2;
+    border-radius: 10px; cursor: pointer;
+    transition: background .12s, border-color .15s;
+    background: #fff;
+  }
+  .mcard:hover { border-color: #a8d4dc; }
+  .mav {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0; border-width: 2px; border-style: solid;
+  }
+  .mname { font-size: 11.5px; font-weight: 600; color: #1e3a40; line-height: 1.2; }
+  .mrole { font-size: 10px; color: #6a8f99; }
+
+  /* ── Detail view ── */
+  .detail-view { animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+  .back-btn {
+    background: none; border: none; font-size: 12px; font-weight: 500;
+    cursor: pointer; display: flex; align-items: center; gap: 4px;
+    margin-bottom: .85rem; padding: 0;
+    transition: opacity .1s;
+  }
+  .back-btn:hover { opacity: .7; }
+
+  .d-av {
+    width: 58px; height: 58px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700;
+    margin: 0 auto .6rem; border-width: 3px; border-style: solid;
+  }
+  .d-name { text-align: center; font-weight: 700; font-size: 14px; color: #1e3a40; margin-bottom: 2px; }
+  .d-role { text-align: center; font-size: 11px; color: #6a8f99; margin-bottom: 1rem; }
+
+  .info-table { border: 1px solid #e0eef2; border-radius: 12px; overflow: hidden; }
+  .info-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: .5rem .9rem; border-bottom: 1px solid #edf4f6;
+    font-size: 12px; gap: 8px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-key { color: #8aabb2; flex-shrink: 0; }
+  .info-val { color: #1e3a40; font-weight: 500; text-align: right; }
+  .info-badge {
+    font-size: 10px; font-weight: 600; padding: 2px 9px;
+    border-radius: 20px; border-style: solid; border-width: 1px;
+  }
+
+  /* ── Leaf (Director/Deputy) detail ── */
+  .leaf-info { display: flex; align-items: center; gap: 14px; margin-bottom: 1rem; }
+  .leaf-av {
+    width: 52px; height: 52px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; flex-shrink: 0;
+    border-width: 3px; border-style: solid;
+  }
+  .leaf-name { font-size: 14px; font-weight: 600; color: #1e3a40; }
+  .leaf-sub  { font-size: 11px; color: #6a8f99; }
+
+  /* ── Active ring ── */
+  .node-active-ring { display: none; }
+  .node-group.active .node-active-ring { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Sơ đồ tổ chức</h1>
+  <p>Nhấp vào phòng ban để xem chi tiết thành viên</p>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><span class="legend-dot" style="background:#5d8a6e"></span>Tier 0 — Lãnh đạo</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#2e7fa8"></span>Tier 1 — Quản lý</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#2e9aa8"></span>Tier 2 — Phòng ban</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#55a8bc"></span>Tier 3 — Nhân viên</div>
+</div>
+
+<div class="chart-wrap">
+  <svg class="chart" id="chart" viewBox="0 0 700 310"></svg>
+</div>
+
+<div class="panel-wrap">
+  <div class="panel" id="panel" style="display:none"></div>
+</div>
+
+<script>
+// ── Data ────────────────────────────────────────────────────────────────
+const ORG = {
+  director: {
+    id:'director', label:'Director', sub:'Giám đốc', initials:'GĐ',
+    c:{ stroke:'#5d8a6e', fill:'#e8f5ee', text:'#2d5c40', bg:'#c5e8d2' },
+    tier:'Tier 0 — Lãnh đạo', role:'Quản lý và điều hành toàn bộ tổ chức', isLeaf:true
+  },
+  deputy: {
+    id:'deputy', label:'Deputy Director', sub:'Phó GĐ & Quản lý vận hành', initials:'PGĐ',
+    c:{ stroke:'#2e7fa8', fill:'#d8f0f4', text:'#0d5f6b', bg:'#b0dde8' },
+    tier:'Tier 1 — Quản lý cấp cao', role:'Hỗ trợ điều hành, quản lý vận hành các phòng ban', isLeaf:true
+  },
+  ns: {
+    id:'ns', label:'Nhân sự', sub:'HR', initials:'NS',
+    c:{ stroke:'#4caf72', fill:'#e2f7ea', text:'#1e6637', bg:'#bbeed0' },
+    tier:'Tier 2 — Phòng ban', role:'Quản lý nhân sự, đào tạo ngôn ngữ, lễ tân và hành chính',
+    members:[
+      { name:'Trưởng phòng NS', role:'Head of HR',       initials:'TP', group:'Quản lý',          c:{ stroke:'#4caf72', fill:'#e2f7ea', text:'#1e6637' } },
+      { name:'Giảng viên Tiếng Anh', role:'English Trainer', initials:'TA', group:'Nhóm Đào tạo', c:{ stroke:'#5ec480', fill:'#eaf8f0', text:'#1e6637' } },
+      { name:'Giảng viên Tiếng Hán', role:'Chinese Trainer', initials:'TH', group:'Nhóm Đào tạo', c:{ stroke:'#5ec480', fill:'#eaf8f0', text:'#1e6637' } },
+      { name:'Giảng viên Tiếng Pháp',role:'French Trainer',  initials:'TF', group:'Nhóm Đào tạo', c:{ stroke:'#5ec480', fill:'#eaf8f0', text:'#1e6637' } },
+      { name:'Lễ tân',    role:'Receptionist',  initials:'LT', group:'Nhóm Lễ tân',    c:{ stroke:'#6bbe8a', fill:'#edf9f2', text:'#267a45' } },
+      { name:'Hành chính',role:'Administration', initials:'HC', group:'Nhóm Hành chính',c:{ stroke:'#7cc49a', fill:'#f0fbf4', text:'#267a45' } },
+    ]
+  },
+  kt: {
+    id:'kt', label:'Kế toán', sub:'Accounting', initials:'KT',
+    c:{ stroke:'#2e9aa8', fill:'#d8f0f4', text:'#0d5f6b', bg:'#a8dce6' },
+    tier:'Tier 2 — Phòng ban', role:'Quản lý tài chính, báo cáo kế toán và kiểm soát ngân sách',
+    members:[
+      { name:'Trưởng phòng KT', role:'Chief Accountant', initials:'CK', group:'Quản lý', c:{ stroke:'#2e9aa8', fill:'#d8f0f4', text:'#0d5f6b' } },
+      { name:'Kế toán viên 1',  role:'Accountant',       initials:'K1', group:'Nhân viên',c:{ stroke:'#3ab2c0', fill:'#ddf3f6', text:'#0d5f6b' } },
+      { name:'Kế toán viên 2',  role:'Accountant',       initials:'K2', group:'Nhân viên',c:{ stroke:'#3ab2c0', fill:'#ddf3f6', text:'#0d5f6b' } },
+    ]
+  },
+  it: {
+    id:'it', label:'IT', sub:'Technology', initials:'IT',
+    c:{ stroke:'#1d6b8c', fill:'#d0e8f5', text:'#0a3d52', bg:'#9ecce0' },
+    tier:'Tier 2 — Phòng ban', role:'Quản lý hạ tầng công nghệ thông tin và hỗ trợ kỹ thuật',
+    members:[
+      { name:'Trưởng phòng IT',  role:'IT Manager', initials:'TI', group:'Quản lý', c:{ stroke:'#1d6b8c', fill:'#d0e8f5', text:'#0a3d52' } },
+      { name:'Kỹ thuật viên 1', role:'Technician',  initials:'K1', group:'Nhân viên',c:{ stroke:'#2980a8', fill:'#d8edf5', text:'#0a3d52' } },
+      { name:'Kỹ thuật viên 2', role:'Technician',  initials:'K2', group:'Nhân viên',c:{ stroke:'#2980a8', fill:'#d8edf5', text:'#0a3d52' } },
+    ]
+  },
+  kd: {
+    id:'kd', label:'Kinh doanh', sub:'Business', initials:'KD',
+    c:{ stroke:'#3a6fa8', fill:'#dde8f5', text:'#0d3f6b', bg:'#abc4e0' },
+    tier:'Tier 2 — Phòng ban', role:'Phát triển kinh doanh, quản lý khách hàng và marketing',
+    members:[
+      { name:'Trưởng phòng KD', role:'Sales Manager',    initials:'TK', group:'Quản lý', c:{ stroke:'#3a6fa8', fill:'#dde8f5', text:'#0d3f6b' } },
+      { name:'Nhân viên KD 1',  role:'Sales Executive',  initials:'N1', group:'Nhân viên',c:{ stroke:'#55a8bc', fill:'#e4f4f8', text:'#0d4f63' } },
+      { name:'Nhân viên KD 2',  role:'Sales Executive',  initials:'N2', group:'Nhân viên',c:{ stroke:'#55a8bc', fill:'#e4f4f8', text:'#0d4f63' } },
+      { name:'Marketing',       role:'Marketing Officer', initials:'MK', group:'Nhân viên',c:{ stroke:'#55a8bc', fill:'#e4f4f8', text:'#0d4f63' } },
+    ]
+  },
+};
+
+const DEPARTMENTS = ['ns','kt','it','kd'].map(k => ORG[k]);
+
+// ── Layout ───────────────────────────────────────────────────────────────
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const CX = 350, DIR_Y = 52, DEP_Y = 136, DEPT_Y = 232;
+const DEPT_XS = [120, 253, 447, 580];
+
+function el(tag, attrs = {}, textContent = null) {
+  const e = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+  if (textContent !== null) e.textContent = textContent;
+  return e;
+}
+
+function personIcon(cx, cy, r, color) {
+  const g = el('g');
+  const hr = r * 0.72;
+  g.appendChild(el('circle', { cx, cy: cy - hr * 0.18, r: hr * 0.37, fill: color, opacity: 0.65 }));
+  const d = `M${cx - hr*.5} ${cy + hr*.54} Q${cx - hr*.5} ${cy + hr*.05} ${cx} ${cy + hr*.05} Q${cx + hr*.5} ${cy + hr*.05} ${cx + hr*.5} ${cy + hr*.54}Z`;
+  g.appendChild(el('path', { d, fill: color, opacity: 0.55 }));
+  return g;
+}
+
+function drawNode(cx, cy, r, node, svg) {
+  const { c } = node;
+  const g = el('g', { class: 'node-group', 'data-id': node.id });
+
+  // Active ring
+  g.appendChild(el('circle', { cx, cy, r: r + 9, fill: 'none', stroke: c.stroke, 'stroke-width': 2.5, opacity: 0.4, class: 'node-active-ring' }));
+  // Halo
+  g.appendChild(el('circle', { cx, cy, r: r + 5, fill: c.fill, stroke: c.stroke, 'stroke-width': 1.5, opacity: 0.32 }));
+  // Main
+  const main = el('circle', { cx, cy, r, fill: c.fill, stroke: c.stroke, 'stroke-width': 3.5, class: 'node-inner' });
+  g.appendChild(main);
+  // Person icon
+  g.appendChild(personIcon(cx, cy, r, c.stroke));
+  // Label
+  g.appendChild(el('text', { x: cx, y: cy + r + 15, 'text-anchor': 'middle', 'font-size': r > 28 ? 12 : 10.5, 'font-weight': 700, fill: c.text, style: 'font-family:inherit;pointer-events:none' }, node.label));
+  g.appendChild(el('text', { x: cx, y: cy + r + 27, 'text-anchor': 'middle', 'font-size': 9, fill: '#7aabb8', style: 'font-family:inherit;pointer-events:none' }, node.sub));
+
+  g.addEventListener('click', () => handleClick(node));
+  svg.appendChild(g);
+}
+
+function line(x1, y1, x2, y2) {
+  const svg = document.getElementById('chart');
+  svg.appendChild(el('line', { x1, y1, x2, y2, class: 'conn' }));
+}
+
+// ── Build SVG ────────────────────────────────────────────────────────────
+function buildChart() {
+  const svg = document.getElementById('chart');
+  // Connections
+  line(CX, DIR_Y + 34, CX, DEP_Y - 26);
+  line(CX, DEP_Y + 26, CX, DEPT_Y - 58);
+  line(DEPT_XS[0], DEPT_Y - 58, DEPT_XS[3], DEPT_Y - 58);
+  DEPT_XS.forEach(x => line(x, DEPT_Y - 58, x, DEPT_Y - 28));
+
+  // Nodes (drawn after lines so they're on top)
+  drawNode(CX, DIR_Y, 34, ORG.director, svg);
+  drawNode(CX, DEP_Y, 26, ORG.deputy, svg);
+  DEPARTMENTS.forEach((d, i) => drawNode(DEPT_XS[i], DEPT_Y, 28, d, svg));
+}
+
+// ── Panel ────────────────────────────────────────────────────────────────
+let activeId = null;
+
+function handleClick(node) {
+  if (activeId === node.id) { closePanel(); return; }
+  activeId = node.id;
+
+  // Update active class on nodes
+  document.querySelectorAll('.node-group').forEach(g => {
+    g.classList.toggle('active', g.dataset.id === node.id);
+    const main = g.querySelector('.node-inner');
+    if (main) {
+      if (g.dataset.id === node.id) {
+        main.setAttribute('fill', node.c.bg || node.c.fill);
+        main.setAttribute('stroke-width', 4.5);
+      } else {
+        const n = ORG[g.dataset.id];
+        if (n) { main.setAttribute('fill', n.c.fill); main.setAttribute('stroke-width', 3.5); }
+      }
+    }
+  });
+
+  renderPanel(node);
+  const panel = document.getElementById('panel');
+  panel.style.display = 'block';
+  setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
+}
+
+function closePanel() {
+  activeId = null;
+  document.getElementById('panel').style.display = 'none';
+  document.querySelectorAll('.node-group').forEach(g => {
+    g.classList.remove('active');
+    const main = g.querySelector('.node-inner');
+    if (main) {
+      const n = ORG[g.dataset.id];
+      if (n) { main.setAttribute('fill', n.c.fill); main.setAttribute('stroke-width', 3.5); }
+    }
+  });
+}
+
+function renderPanel(node) {
+  const { c } = node;
+  const panel = document.getElementById('panel');
+  panel.innerHTML = `
+    <div class="panel-head" style="background:linear-gradient(135deg,${c.stroke},${c.stroke}cc)">
+      <div>
+        <div class="panel-head-title">${node.label}</div>
+        <div class="panel-head-sub">${node.sub} · ${node.tier}</div>
+      </div>
+      <button class="close-btn" onclick="closePanel()">✕</button>
+    </div>
+    <div class="panel-body" id="panel-body"></div>
+  `;
+  renderMemberList(node);
+}
+
+function groupBy(members) {
+  const groups = {};
+  for (const m of members) {
+    const k = m.group || 'Khác';
+    if (!groups[k]) groups[k] = [];
+    groups[k].push(m);
+  }
+  return groups;
+}
+
+function renderMemberList(node) {
+  const body = document.getElementById('panel-body');
+  const { c } = node;
+
+  if (node.isLeaf) {
+    body.innerHTML = `
+      <div class="leaf-info">
+        <div class="leaf-av" style="background:${c.fill};color:${c.text};border-color:${c.stroke}">${node.initials}</div>
+        <div><div class="leaf-name">${node.label}</div><div class="leaf-sub">${node.sub}</div></div>
+      </div>
+      <div class="info-table">
+        <div class="info-row"><span class="info-key">Vai trò</span><span class="info-val">${node.role}</span></div>
+        <div class="info-row"><span class="info-key">Cấp bậc</span>
+          <span class="info-badge" style="background:${c.fill};color:${c.text};border-color:${c.stroke}50">${node.tier}</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const groups = groupBy(node.members);
+  let html = `
+    <span class="tier-badge" style="background:${c.fill};color:${c.text};border:1px solid ${c.stroke}50">${node.tier}</span>
+    <p class="dept-desc">${node.role}</p>
+  `;
+
+  for (const [group, members] of Object.entries(groups)) {
+    html += `<p class="group-label">${group}</p><div class="members-grid">`;
+    members.forEach((m, i) => {
+      html += `
+        <div class="mcard" onclick="showMember('${node.id}',${node.members.indexOf(m)})"
+             onmouseenter="this.style.background='${m.c.fill}';this.style.borderColor='${m.c.stroke}80'"
+             onmouseleave="this.style.background='#fff';this.style.borderColor='#e0eef2'">
+          <div class="mav" style="background:${m.c.fill};color:${m.c.text};border-color:${m.c.stroke}">${m.initials}</div>
+          <div><div class="mname">${m.name}</div><div class="mrole">${m.role}</div></div>
+        </div>`;
+    });
+    html += '</div>';
+  }
+
+  document.getElementById('panel-body').innerHTML = html;
+}
+
+function showMember(deptId, idx) {
+  const node = ORG[deptId];
+  const m = node.members[idx];
+  const body = document.getElementById('panel-body');
+  const { c } = m;
+
+  body.innerHTML = `
+    <div class="detail-view">
+      <button class="back-btn" style="color:${node.c.stroke}" onclick="renderMemberList(ORG['${deptId}'])">
+        ← Quay lại ${node.label}
+      </button>
+      <div class="d-av" style="background:${c.fill};color:${c.text};border-color:${c.stroke}">${m.initials}</div>
+      <p class="d-name">${m.name}</p>
+      <p class="d-role">${m.role}</p>
+      <div class="info-table">
+        <div class="info-row"><span class="info-key">Phòng ban</span><span class="info-val">${node.label}</span></div>
+        <div class="info-row"><span class="info-key">Chức vụ</span><span class="info-val">${m.role}</span></div>
+        <div class="info-row"><span class="info-key">Cấp bậc</span>
+          <span class="info-badge" style="background:${c.fill};color:${c.text};border-color:${c.stroke}50">Tier 3 — Nhân viên</span>
+        </div>
+        ${m.group ? `<div class="info-row"><span class="info-key">Nhóm</span><span class="info-val">${m.group}</span></div>` : ''}
+      </div>
+    </div>`;
+}
+
+buildChart();
+</script>
+</body>
+</html>
